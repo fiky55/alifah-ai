@@ -32,7 +32,7 @@ export default function Home() {
   }, [messages]);
 
   async function callFunction(payload: Record<string, unknown>) {
-    const { data, error } = await supabase.functions.invoke("alifah-ai", { body: payload });
+    const { data, error } = await supabase.functions.invoke("gemini-chat", { body: payload });
     if (error) {
       let detail = error.message || "Tidak dapat menghubungi server AI.";
       try {
