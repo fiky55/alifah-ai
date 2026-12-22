@@ -4,7 +4,7 @@ A standalone Next.js app using a Supabase Edge Function to call Gemini. The Edge
 
 ## Run locally
 
-From `ALIFAH-AI-GitHub-Patch/`:
+From the repository root:
 
 ```bash
 cp .env.example .env.local
@@ -19,7 +19,7 @@ Set these values in `.env.local`:
 
 ## Deploy the Edge Function to Supabase
 
-From `ALIFAH-AI-GitHub-Patch/`:
+From the repository root:
 
 ```bash
 supabase login
@@ -32,7 +32,7 @@ supabase functions deploy alifah-ai
 
 ## Deploy the web app to Vercel
 
-Import this repository into Vercel and set **Root Directory** to `ALIFAH-AI-GitHub-Patch`. Vercel should detect Next.js from `package.json`. Add the two frontend variables above to the Vercel project's **Production**, **Preview**, and **Development** environments, then redeploy. Node.js 20.9 or newer is required.
+Import this repository into Vercel with **Root Directory** set to `.` (the repository root). `vercel.json` selects the Next.js framework. In **Settings > Build and Deployment**, select **Next.js** as the Framework Preset and disable any **Output Directory** override; do not set it to `public`. Add the two frontend variables above to the Vercel project's **Production**, **Preview**, and **Development** environments, then redeploy. Node.js 20.9 or newer is required.
 
 Do not add `.env.local` to Git. `.env.example` contains placeholders only.
 
