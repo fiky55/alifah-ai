@@ -1,60 +1,48 @@
-# ALIFAH AI — patch untuk repository fiky55/ai.ae
+# ALIFAH AI
 
-Paket ini ditujukan untuk folder aplikasi yang sudah ada:
-`project-bolt-sb1-7oatrqta-supabase-configured/project/`
+A standalone Next.js app using a Supabase Edge Function to call Gemini. The Edge Function keeps `GEMINI_API_KEY` on Supabase; it must never be exposed in the browser or committed to GitHub.
 
-## Isi
-- Next.js App Router, TypeScript, tampilan dark responsif.
-- Chat AI melalui Supabase Edge Function `alifah-ai` dan Gemini 2.5 Flash.
-- Generate gambar melalui `gemini-2.5-flash-image`.
-- Jalur video Veo 3.1 (memerlukan akses model/kuota Google yang sesuai).
-- Riwayat chat disimpan lokal di browser perangkat.
+## Run locally
 
-## Environment variable frontend
-Buat `.env.local` (lokal) atau isi di Vercel:
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (anon legacy key atau publishable key)
+From `ALIFAH-AI-GitHub-Patch/`:
 
-Jangan pernah memasukkan Gemini API key ke frontend, GitHub, atau variabel `NEXT_PUBLIC_`.
-
-## Pasang Edge Function
-Dari root aplikasi:
 ```bash
-supabase login
-supabase link --project-ref jbibedumvkskvzsdkdke
-supabase secrets set GEMINI_API_KEY=ISI_GEMINI_API_KEY
-supabase functions deploy alifah-ai --no-verify-jwt
+cp .env.example .env.local
+npm install
+npm run dev
 ```
 
-Atau buat function bernama `alifah-ai` di Dashboard > Edge Functions dan salin isi
-`supabase/functions/alifah-ai/index.ts`. Atur secret `GEMINI_API_KEY` di
-Edge Functions > Secrets. Konfigurasi function ini menggunakan `verify_jwt = false`
-agar invoke anonim bisa berjalan; karena itu tambahkan rate limit / autentikasi
-sebelum membuka aplikasi ke publik.
+Set these values in `.env.local`:
 
-## Pasang di GitHub
-Ekstrak isi ZIP ini. Salin folder dan file ke dalam folder aplikasi `project/`
-yang sudah ada, gabungkan folder `app`, `lib`, `supabase`, dan file konfigurasi.
-Jangan unggah `.env.local`.
+- `NEXT_PUBLIC_SUPABASE_URL`: the Project URL from Supabase > Project Settings > API.
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: the project's publishable key or legacy anon key. These are intended for client apps; never use the `service_role` key here.
 
-Commit perubahan ke branch `main`.
+## Deploy the Edge Function to Supabase
 
-## Vercel
-Project Settings > General > Root Directory:
-`project-bolt-sb1-7oatrqta-supabase-configured/project`
-(cek kembali path ini sesuai isi repository).
-Tambahkan dua environment variable frontend di atas untuk Production, Preview,
-dan Development. Setelah menyimpan, lakukan Redeploy.
+From `ALIFAH-AI-GitHub-Patch/`:
 
-## Catatan fitur video
-Video memakai endpoint Veo 3.1. Akses model, ketersediaan regional, kuota,
-dan billing mengikuti akun Google AI/Cloud. Bila endpoint/model belum tersedia
-untuk API key akun Anda, fungsi akan mengembalikan pesan error dari Google.
-Ukuran video dalam respons base64 dapat besar; untuk penggunaan publik sebaiknya
-simpan hasil ke Supabase Storage dan gunakan URL bertanda tangan, bukan localStorage.
+```bash
+supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+supabase secrets set GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+supabase functions deploy alifah-ai
+```
 
-## Tes
-1. Buka website dan kirim pesan: `Halo, siapa namamu?`
-2. Tab Generate Foto: `Seekor kucing oren di taman, gaya fotografi realistis`.
-3. Tab Generate Video: mulai permintaan, lalu klik Periksa status video.
-4. Jika gagal, periksa Supabase > Edge Functions > alifah-ai > Logs.
+`supabase/config.toml` sets `verify_jwt = false` because this app invokes the function without user authentication. Add authentication and rate limiting before making the endpoint broadly available; otherwise anyone who discovers it can consume your Gemini quota. Keep `GEMINI_API_KEY` only in Supabase Edge Function secrets.
+
+## Deploy the web app to Vercel
+
+Import this repository into Vercel and set **Root Directory** to `ALIFAH-AI-GitHub-Patch`. Vercel should detect Next.js from `package.json`. Add the two frontend variables above to the Vercel project's **Production**, **Preview**, and **Development** environments, then redeploy. Node.js 20.9 or newer is required.
+
+Do not add `.env.local` to Git. `.env.example` contains placeholders only.
+
+## Features and limits
+
+- Chat and image generation use Gemini through the `alifah-ai` Edge Function.
+- Video generation uses Veo and requires model access, regional availability, quota, and billing on the Google account.
+- Chat history is stored in the user's browser. Generated video is returned as base64 and may be large; for production use, store it in Supabase Storage and return a signed URL.
+
+## Smoke test
+
+1. Open the deployed Vercel URL and send `Halo, siapa namamu?`.
+2. If the request fails, check Vercel environment variables and Supabase > Edge Functions > `alifah-ai` > Logs.
