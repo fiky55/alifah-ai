@@ -1,0 +1,4 @@
+project_id = "alifah-ai"
+
+[functions.alifah-ai]
+verify_jwt = false
