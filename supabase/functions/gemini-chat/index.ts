@@ -117,7 +117,7 @@ Deno.serve(async (req) => {
     return json({ error: "Action tidak dikenal. Gunakan chat, image, video_start, atau video_status." }, 400);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Terjadi kesalahan pada server AI.";
-    console.error("alifah-ai:", message);
+    console.error("gemini-chat:", message);
     return json({ error: message }, 502);
   }
 });

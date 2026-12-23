@@ -1,4 +1,4 @@
 project_id = "alifah-ai"
 
-[functions.alifah-ai]
+[functions.gemini-chat]
 verify_jwt = false

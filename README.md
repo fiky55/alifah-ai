@@ -25,10 +25,12 @@ From the repository root:
 supabase login
 supabase link --project-ref YOUR_PROJECT_REF
 supabase secrets set GEMINI_API_KEY=YOUR_GEMINI_API_KEY
-supabase functions deploy alifah-ai
+supabase functions deploy gemini-chat
 ```
 
 `supabase/config.toml` sets `verify_jwt = false` because this app invokes the function without user authentication. Add authentication and rate limiting before making the endpoint broadly available; otherwise anyone who discovers it can consume your Gemini quota. Keep `GEMINI_API_KEY` only in Supabase Edge Function secrets.
+
+The app invokes `https://<project-ref>.supabase.co/functions/v1/gemini-chat` using the project URL and publishable/anon key configured above.
 
 ## Deploy the web app to Vercel
 
@@ -38,11 +40,11 @@ Do not add `.env.local` to Git. `.env.example` contains placeholders only.
 
 ## Features and limits
 
-- Chat and image generation use Gemini through the `alifah-ai` Edge Function.
+- Chat, image, and video generation use Gemini through the `gemini-chat` Edge Function.
 - Video generation uses Veo and requires model access, regional availability, quota, and billing on the Google account.
 - Chat history is stored in the user's browser. Generated video is returned as base64 and may be large; for production use, store it in Supabase Storage and return a signed URL.
 
 ## Smoke test
 
 1. Open the deployed Vercel URL and send `Halo, siapa namamu?`.
-2. If the request fails, check Vercel environment variables and Supabase > Edge Functions > `alifah-ai` > Logs.
+2. If the request fails, check Vercel environment variables and Supabase > Edge Functions > `gemini-chat` > Logs.
